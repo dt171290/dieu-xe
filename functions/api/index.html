@@ -55,7 +55,7 @@
     button:hover { opacity: 0.9; }
     .btn-primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
     .btn-danger { background: #dc2626; color: #fff; border: none; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab { padding: 10px 16px; font-weight: 600; border-radius: 8px; }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .card {
@@ -82,8 +82,6 @@
     .status-ready { background: var(--badge-ready); color: var(--badge-ready-text); }
     .status-neo { background: var(--badge-neo); color: var(--badge-neo-text); }
     .status-off { background: var(--badge-off); color: var(--badge-off-text); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
     .log-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; display: flex; justify-content: space-between; }
     .hidden { display: none; }
     .stats-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: 0.875rem; }
@@ -140,7 +138,7 @@
 
   <!-- TAB 2: ĐỀ XUẤT NGÀY HÔM SAU -->
   <div id="viewNext" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
       <div>
         <strong>Thứ tự ưu tiên chạy ngày mai</strong>
         <div class="sub">Tự động xếp xe ít lượt nhất và xe neo hôm nay lên đầu vòng chia lượt ngày mai.</div>
@@ -181,7 +179,6 @@
     { key: 't6', label: 'Chạy thuê' }
   ];
 
-  // Khởi tạo giao diện Sáng/Tối
   if (localStorage.getItem('theme') === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
     document.getElementById('themeBtn').textContent = '☀️ Chế độ sáng';
@@ -251,3 +248,7 @@
 
   function render() {
     const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+    const filtered = trucks.filter(t =>
+      t.plate.toLowerCase().includes(keyword) || t.driver.toLowerCase().includes(keyword)
+    );
+
