@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điều Phối 41 Xe Container</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --row-hover: #f8fafc;
+      --badge-ready: #dcfce7;
+      --badge-ready-text: #166534;
+      --badge-neo: #fef3c7;
+      --badge-neo-text: #92400e;
+      --badge-off: #fee2e2;
+      --badge-off-text: #991b1b;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --row-hover: #263349;
+      --badge-ready: #064e3b;
+      --badge-ready-text: #6ee7b7;
+      --badge-neo: #78350f;
+      --badge-neo-text: #fcd34d;
+      --badge-off: #7f1d1d;
+      --badge-off-text: #fca5a5;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: 0.2s; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; background: var(--card); padding: 16px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.875rem; cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 10px 16px; font-weight: 600; border-radius: 8px; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow-x: auto; padding: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+    th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    tr:hover { background: var(--row-hover); }
+    .plate { font-weight: 700; font-family: monospace; font-size: 0.95rem; }
+    .total-badge {
+      display: inline-block; min-width: 32px; text-align: center; padding: 4px 8px;
+      border-radius: 999px; font-weight: 700; background: var(--primary); color: #fff;
+    }
+    .task-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+    .btn-task {
+      padding: 5px 8px; font-size: 0.78rem; font-weight: 600; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .btn-task:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-task:disabled { opacity: 0.35; cursor: not-allowed; }
+    .status-select { font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+    .status-ready { background: var(--badge-ready); color: var(--badge-ready-text); }
+    .status-neo { background: var(--badge-neo); color: var(--badge-neo-text); }
+    .status-off { background: var(--badge-off); color: var(--badge-off-text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .log-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; display: flex; justify-content: space-between; }
+    .hidden { display: none; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: 0.875rem; }
+    .stat-pill { background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🚛 BẢNG ĐIỀU PHỐI 41 XE CONTAINER</h1>
+      <div class="sub" id="syncStatus">Đang kết nối dữ liệu Cloudflare D1...</div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Tìm biển số hoặc tài xế..." oninput="render()" />
+      <button onclick="loadData()">🔄 Làm mới</button>
+      <button onclick="undoLast()">↩️ Hoàn tác</button>
+      <button onclick="copyZaloReport()">📋 Copy báo cáo Zalo</button>
+      <button onclick="toggleTheme()" id="themeBtn">🌙 Chế độ tối</button>
+      <button class="btn-danger" onclick="resetDay()">🗑️ Chốt ca / Reset ngày</button>
+    </div>
+  </header>
+
+  <div class="stats-bar" id="statsBar"></div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabMain" onclick="switchTab('main')">1. Bảng chia lượt hôm nay</button>
+    <button class="tab" id="tabNext" onclick="switchTab('next')">2. Đề xuất ưu tiên ngày hôm sau</button>
+    <button class="tab" id="tabLogs" onclick="switchTab('logs')">3. Nhật ký điều phối (<span id="logCount">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: BẢNG ĐIỀU PHỐI CHÍNH -->
+  <div id="viewMain" class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Biển số</th>
+          <th>Tài xế</th>
+          <th>Trạng thái</th>
+          <th>Tổng lượt</th>
+          <th>Kho gần</th>
+          <th>Cắt mooc</th>
+          <th>Kéo cột mốc</th>
+          <th>Lấy mooc rỗng</th>
+          <th>Giao kho</th>
+          <th>Chạy thuê</th>
+          <th>Ghi nhận lệnh (+1 lượt)</th>
+        </tr>
+      </thead>
+      <tbody id="truckTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- TAB 2: ĐỀ XUẤT NGÀY HÔM SAU -->
+  <div id="viewNext" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <strong>Thứ tự ưu tiên chạy ngày mai</strong>
+        <div class="sub">Tự động xếp xe ít lượt nhất và xe neo hôm nay lên đầu vòng chia lượt ngày mai.</div>
+      </div>
+      <button class="btn-primary" onclick="copyNextDayPlan()">📋 Copy danh sách gửi Zalo</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Thứ tự ưu tiên</th>
+          <th>Biển số</th>
+          <th>Tài xế</th>
+          <th>Trạng thái hôm nay</th>
+          <th>Tổng lượt hôm nay</th>
+          <th>Ghi chú phân bổ</th>
+        </tr>
+      </thead>
+      <tbody id="nextDayBody"></tbody>
+    </table>
+  </div>
+
+  <!-- TAB 3: NHẬT KÝ -->
+  <div id="viewLogs" class="card hidden">
+    <strong>50 lượt điều phối gần nhất</strong>
+    <div id="logsList" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+  let trucks = [];
+  let logs = [];
+  const TASKS = [
+    { key: 't1', label: 'Kho gần' },
+    { key: 't2', label: 'Cắt mooc' },
+    { key: 't3', label: 'Kéo cột mốc' },
+    { key: 't4', label: 'Lấy mooc rỗng' },
+    { key: 't5', label: 'Giao kho' },
+    { key: 't6', label: 'Chạy thuê' }
+  ];
+
+  // Khởi tạo giao diện Sáng/Tối
+  if (localStorage.getItem('theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeBtn').textContent = '☀️ Chế độ sáng';
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeBtn').textContent = isDark ? '🌙 Chế độ tối' : '☀️ Chế độ sáng';
+  }
+
+  function switchTab(tab) {
+    ['main', 'next', 'logs'].forEach(t => {
+      document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    });
+  }
+
+  function getTotal(t) {
+    return (t.t1 || 0) + (t.t2 || 0) + (t.t3 || 0) + (t.t4 || 0) + (t.t5 || 0) + (t.t6 || 0);
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch('/api/data');
+      const data = await res.json();
+      trucks = data.trucks || [];
+      logs = data.logs || [];
+      document.getElementById('syncStatus').textContent = '🟢 Đã đồng bộ trực tuyến • Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
+      render();
+    } catch (e) {
+      document.getElementById('syncStatus').textContent = '🔴 Lỗi kết nối D1 (Kiểm tra lại Binding DB)';
+    }
+  }
+
+  async function dispatchTask(truckId, taskKey, taskName) {
+    const res = await fetch('/api/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ truck_id: truckId, task_key: taskKey, task_name: taskName })
+    });
+    if (res.ok) await loadData();
+  }
+
+  async function changeStatus(truckId, status) {
+    const res = await fetch('/api/status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ truck_id: truckId, status })
+    });
+    if (res.ok) await loadData();
+  }
+
+  async function undoLast() {
+    if (!confirm('Hoàn tác lượt điều phối vừa bấm gần nhất?')) return;
+    const res = await fetch('/api/undo', { method: 'POST' });
+    if (res.ok) await loadData();
+    else alert('Không có lượt nào để hoàn tác');
+  }
+
+  async function resetDay() {
+    if (!confirm('Xác nhận CHỐT NGÀY và đưa toàn bộ số lượt về 0?')) return;
+    const res = await fetch('/api/reset', { method: 'POST' });
+    if (res.ok) await loadData();
+  }
+
+  function render() {
+    const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
